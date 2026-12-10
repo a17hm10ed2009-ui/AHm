@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>باحث الهواتف</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; padding: 20px; text-align: center; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        input { width: 80%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px; font-size: 16px; }
+        button { padding: 10px 20px; background-color: #25D366; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #128C7E; }
+        .result { margin-top: 20px; text-align: right; line-height: 1.6; }
+        .loading { color: gray; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🔍 باحث معلومات الهاتف</h2>
+    <p>أدخل الرقم مع رمز الدولة (مثال: +966501234567)</p>
+    <input type="text" id="phoneInput" placeholder="+966501234567">
+    <br>
+    <button onclick="searchPhone()">بحث</button>
+    
+    <div id="loading" class="loading">جاري البحث...</div>
+    <div id="results" class="result"></div>
+</div>
+
+<!-- مكتبة تحليل الأرقام -->
+<script src="https://unpkg.com/libphonenumber-js@1.10.44/bundle/libphonenumber-js.min.js"></script>
+
+<script>
+function searchPhone() {
+    const phone = document.getElementById('phoneInput').value.trim();
+    const resultsDiv = document.getElementById('results');
+    const loading = document.getElementById('loading');
+
+    if (!phone) {
+        alert("الرجاء إدخال رقم صحيح");
+        return;
+    }
+
+    loading.style.display = 'block';
+    resultsDiv.innerHTML = '';
+
+    try {
+        // استخدام مكتبة libphonenumber لتحليل الرقم
+        const numberObj = libphonenumber.parsePhoneNumber(phone);
+        
+        if (!numberObj) {
+            resultsDiv.innerHTML = '<p style="color:red;">❌ الرقم غير صالح أو التنسيق خاطئ.</p>';
+            loading.style.display = 'none';
+            return;
+        }
+
+        let info = `<h3>📊 نتائج التحليل:</h3>`;
+        
+        // 1. الدولة والمنطقة
+        info += `<p><strong>🌍 الدولة:</strong> ${numberObj.country}</p>`;
+        
+        // ملاحظة: تحديد المدينة الدقيق يحتاج قاعدة بيانات ضخمة، هنا نعتمد على رمز الدولة فقط
+        // للحصول على المدينة تحتاج API مدفوع مثل Twilio أو NumVerify
+        
+        // 2. نوع الخط
+        info += `<p><strong>📱 نوع الخط:</strong> ${numberObj.type === 'mobile' ? 'متنقل (Mobile)' : 'خط ثابت/غير معروف'}</p>`;
+        
+        // 3. رابط واتساب
+        const cleanNumber = numberObj.number.replace('+', '');
+        info += `<p><a href="https://wa.me/${cleanNumber}" target="_blank" style="color:#25D366; font-weight:bold;">💬 فتح محادثة واتساب مباشرة</a></p>`;
+        
+        // 4. رابط تيليجرام (تجريبي)
+        info += `<p><a href="https://t.me/+${cleanNumber}" target="_blank" style="color:#0088cc;">✈️ محاولة فتح تيليجرام</a></p>`;
+
+        // 5. البحث في جوجل للاسم (رابط خارجي)
+        info += `<p><a href="https://www.google.com/search?q=${encodeURIComponent(phone)}+name+lookup" target="_blank">🔎 البحث عن الاسم المسجل لهذا الرقم في جوجل</a></p>`;
+
+        resultsDiv.innerHTML = info;
+
+    } catch (e) {
+        resultsDiv.innerHTML = '<p style="color:red;">حدث خطأ أثناء التحليل. تأكد من تنسيق الرقم.</p>';
+    } finally {
+        loading.style.display = 'none';
+    }
+}
+</script>
+
+</body>
+</html>
